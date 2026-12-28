@@ -1,0 +1,350 @@
+
+:root{
+  --gold:#f6d585;
+  --jade:#6edbd0;
+  --ink:#101117;
+  --paper:#f2ddb5;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#070810;font-family:"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:#fff}
+body{display:grid;place-items:center;background:radial-gradient(circle at 50% 17%,#2c2e50 0,#12131f 47%,#06070b 100%)}
+.game{
+  position:relative;
+  width:min(100vw,56.25vh);
+  height:min(100vh,177.7778vw);
+  max-width:900px;
+  max-height:1600px;
+  overflow:hidden;
+  background:#0a1020;
+  box-shadow:0 34px 110px rgba(0,0,0,.68);
+  isolation:isolate;
+  touch-action:none;
+}
+#stage{position:absolute;inset:0;z-index:1;width:100%;height:100%;display:block;background:transparent}
+.grade,.vignette,.speed-overlay{position:absolute;inset:0;pointer-events:none}
+.grade{
+  z-index:4;
+  background:
+    radial-gradient(circle at 50% 61%,rgba(255,194,91,.10),transparent 29%),
+    radial-gradient(circle at 74% 18%,rgba(123,157,228,.08),transparent 22%),
+    linear-gradient(180deg,rgba(16,30,68,.05),transparent 39%,rgba(111,54,24,.11));
+  mix-blend-mode:screen
+}
+.vignette{
+  z-index:5;
+  box-shadow:
+    inset 0 0 105px rgba(1,2,8,.27),
+    inset 0 -160px 115px rgba(3,2,6,.34)
+}
+.speed-overlay{z-index:6;opacity:0;transition:opacity .25s}
+.game.running .speed-overlay{opacity:.48}
+.speed-overlay i{
+  position:absolute;width:1px;height:13%;
+  background:linear-gradient(transparent,rgba(255,235,176,.58),transparent);
+  transform:rotate(7deg);
+  animation:speedLine 1.15s linear infinite
+}
+.speed-overlay i:nth-child(1){left:13%;top:28%;animation-delay:.1s}
+.speed-overlay i:nth-child(2){left:24%;top:43%;animation-delay:.62s}
+.speed-overlay i:nth-child(3){left:72%;top:31%;animation-delay:.3s}
+.speed-overlay i:nth-child(4){left:84%;top:49%;animation-delay:.84s}
+@keyframes speedLine{
+  0%{transform:translateY(-80%) rotate(7deg);opacity:0}
+  28%{opacity:.8}
+  100%{transform:translateY(280%) rotate(7deg);opacity:0}
+}
+
+/* Target-aligned HUD */
+.hud{position:absolute;inset:0;z-index:12;pointer-events:none}
+.hud img{display:block;position:absolute;object-fit:contain;filter:drop-shadow(0 5px 12px rgba(0,0,0,.45))}
+.portrait{left:.5%;top:.5%;width:17.4%}
+.hero-name{
+  position:absolute;left:2.2%;top:9.2%;
+  font:900 clamp(18px,2.55vh,34px) "STKaiti","KaiTi",serif;
+  color:#f5dca4;text-shadow:0 2px 5px #000
+}
+.hero-sub{
+  position:absolute;left:2.15%;top:12.0%;
+  font-size:clamp(9px,1.12vh,15px);
+  letter-spacing:.05em;color:#ead9b7;text-shadow:0 2px 4px #000
+}
+.stat{position:absolute;height:4.9%;min-height:36px}
+.stat>img{inset:0;width:100%;height:100%;object-fit:fill}
+.stat .value{
+  position:absolute;right:7%;top:50%;transform:translateY(-50%);
+  z-index:2;color:#fff0bd;text-shadow:0 2px 4px #000;
+  font:900 clamp(15px,2.25vh,32px) Georgia,"Times New Roman",serif
+}
+.score{left:15.4%;top:1.2%;width:45.5%}
+.distance{left:15.4%;top:6.25%;width:40.5%}
+.coinbar{right:9.8%;top:1.6%;width:27.5%;height:4.4%}
+.pause-btn{
+  position:absolute;right:1.0%;top:1.0%;
+  width:8.2%;aspect-ratio:1;border:0;background:transparent;padding:0;
+  pointer-events:auto;cursor:pointer
+}
+.pause-btn img{width:100%;height:100%;inset:0}
+.hearts{left:18.0%;top:9.3%;width:23.5%}
+.progress{left:14.9%;top:8.0%;width:31.5%}
+.combo{right:1.1%;top:10.7%;width:28.5%}
+.skill{left:.7%;top:20.2%;width:10.2%}
+.calligraphy{
+  position:absolute;right:1.7%;top:20.2%;
+  writing-mode:vertical-rl;text-orientation:upright;
+  color:#2b1a13;
+  font:900 clamp(18px,3.1vh,42px) "STKaiti","KaiTi",serif;
+  letter-spacing:.10em;text-shadow:0 1px 0 rgba(255,228,174,.25);
+  opacity:.76
+}
+.calligraphy small{font-size:.34em;margin-top:.8em;letter-spacing:.16em}
+.swipe-hint{left:27.0%;bottom:7.0%;width:47.5%}
+.action-button{
+  position:absolute;right:2.1%;bottom:4.6%;
+  width:14.0%;aspect-ratio:1;border:0;background:transparent;padding:0;
+  pointer-events:auto;cursor:pointer
+}
+.action-button img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.poem{
+  position:absolute;left:2.4%;bottom:2.0%;
+  font:500 clamp(10px,1.3vh,17px)/1.65 "STKaiti","KaiTi",serif;
+  color:#e8d7b9;text-shadow:0 2px 4px #000;opacity:.92
+}
+.footer-line{
+  position:absolute;right:2.4%;bottom:1.9%;
+  font:500 clamp(9px,1.08vh,14px) "STKaiti","KaiTi",serif;
+  color:#d7c5a8;text-shadow:0 2px 4px #000;letter-spacing:.10em
+}
+.message{
+  position:absolute;left:50%;top:58%;
+  transform:translate(-50%,-50%);
+  padding:8px 15px;border-radius:999px;
+  background:rgba(13,14,18,.72);border:1px solid rgba(248,219,151,.5);
+  color:#ffe8af;font-weight:800;backdrop-filter:blur(6px);opacity:0
+}
+.message.show{animation:toast .74s ease}
+@keyframes toast{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.82)}
+  25%{opacity:1;transform:translate(-50%,-52%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-80%) scale(1.05)}
+}
+
+/* Start/pause/result UI */
+.overlay,.modal{
+  position:absolute;inset:0;z-index:30;place-items:center;
+  background:linear-gradient(rgba(8,13,28,.22),rgba(7,5,9,.80));
+  backdrop-filter:blur(3px)
+}
+.overlay{display:grid;transition:opacity .25s,visibility .25s}
+.overlay.hidden{opacity:0;visibility:hidden;pointer-events:none}
+.modal{display:none}.modal.show{display:grid}
+.start-box{width:88%;text-align:center}
+.title-wrap{position:relative}
+.title-art{width:100%;display:block;filter:drop-shadow(0 16px 28px rgba(0,0,0,.55))}
+.title-copy{
+  position:absolute;left:0;right:0;top:17%;
+  color:#71391c;font:900 clamp(28px,5vh,60px) "STKaiti","KaiTi",serif
+}
+.sub{width:80%;margin:-1% auto 6%;color:#efddbd;line-height:1.7;font-size:clamp(12px,1.6vh,20px);text-shadow:0 2px 4px rgba(0,0,0,.65)}
+.start-btn{position:relative;width:58%;aspect-ratio:2.45;border:0;background:transparent;cursor:pointer}
+.start-btn img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.start-btn span{position:relative;z-index:1;color:#63371a;font-weight:900;letter-spacing:.18em;font-size:clamp(17px,2.3vh,29px)}
+.help{margin-top:2.5%;color:#c7b697;font-size:clamp(10px,1.25vh,16px)}
+.panel{position:relative;width:67%;min-height:39%;display:grid;place-items:center;text-align:center;padding:13% 10% 9%}
+.panel-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:-1;filter:drop-shadow(0 20px 38px rgba(0,0,0,.58))}
+.panel h2{margin:0;color:#71421f;font:900 clamp(28px,4vh,48px) "STKaiti","KaiTi",serif}
+.panel p,.result-stats{color:#6a533b;font-weight:700;line-height:1.8}
+.panel button{min-width:55%;padding:11px 18px;margin:5px;border-radius:999px;border:1px solid #9e672d;background:linear-gradient(#ffe8aa,#dca04b);color:#603619;font-weight:900;cursor:pointer}
+
+/* Live target comparison overlay */
+.compare-target{
+  position:absolute;inset:0;z-index:24;width:100%;height:100%;object-fit:cover;
+  pointer-events:none;opacity:.5
+}
+.compare-controls{
+  position:absolute;z-index:40;left:50%;bottom:10px;transform:translateX(-50%);
+  display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:999px;
+  background:rgba(10,11,15,.82);border:1px solid rgba(255,221,151,.35);
+  backdrop-filter:blur(8px);font-size:12px;color:#f2dfbd
+}
+.compare-controls input{width:150px}
+.compare-controls button{border:0;border-radius:999px;padding:5px 9px;background:#e1af5c;color:#21150c;font-weight:800;cursor:pointer}
+
+/* Deterministic screenshot mode */
+html.screenshot-mode,html.screenshot-mode body{background:#000!important}
+html.screenshot-mode .game{
+  width:900px!important;height:1600px!important;max-width:none!important;max-height:none!important;box-shadow:none!important
+}
+html.screenshot-mode .overlay,
+html.screenshot-mode .modal,
+html.screenshot-mode:not(.compare-mode) .compare-controls{display:none!important}
+html.screenshot-mode .speed-overlay i{animation:none!important}
+
+@media(max-width:700px){
+  .game{max-width:100vw;max-height:100dvh}
+  .score{width:49%}.distance{width:44%}.coinbar{width:30%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+
+
+.perf-hud{
+  position:absolute;
+  left:10px;
+  bottom:10px;
+  z-index:80;
+  padding:6px 9px;
+  border-radius:7px;
+  background:rgba(5,7,11,.76);
+  border:1px solid rgba(255,220,150,.28);
+  color:#f5ddb0;
+  font:600 11px/1.2 ui-monospace,SFMono-Regular,Menlo,monospace;
+  pointer-events:none;
+  backdrop-filter:blur(5px)
+}
+html.screenshot-mode .perf-hud{display:none!important}
+
+
+.quality-panel{
+  position:absolute;
+  right:10px;
+  bottom:10px;
+  z-index:81;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  padding:6px 8px;
+  border-radius:8px;
+  background:rgba(5,7,11,.78);
+  border:1px solid rgba(255,220,150,.24);
+  backdrop-filter:blur(6px);
+  font:600 10px/1 ui-monospace,SFMono-Regular,Menlo,monospace
+}
+.quality-panel b{color:#e5c98e;margin-right:2px}
+.quality-panel a{
+  color:#f6e6bf;text-decoration:none;padding:4px 6px;border-radius:5px;
+  background:rgba(255,220,150,.08)
+}
+.quality-panel a:hover{background:rgba(255,220,150,.18)}
+html.screenshot-mode .quality-panel{display:none!important}
+
+.loading-screen{position:absolute;inset:0;z-index:120;display:grid;place-items:center;background:radial-gradient(circle at 50% 35%,rgba(58,61,91,.86),rgba(11,11,18,.98) 62%),#090a10;transition:opacity .34s ease,visibility .34s ease}
+.loading-screen.done{opacity:0;visibility:hidden;pointer-events:none}
+.loading-inner{width:70%;text-align:center;color:#f7e5bd}
+.loading-mark{margin-bottom:22px;font:900 clamp(28px,4.4vh,54px) "STKaiti","KaiTi",serif;letter-spacing:.12em;color:#f4d38e;text-shadow:0 4px 20px rgba(0,0,0,.48)}
+.loading-orbit{width:70px;height:70px;margin:0 auto 18px;position:relative}
+.loading-orbit i{position:absolute;left:50%;top:50%;width:12px;height:12px;border-radius:50%;background:radial-gradient(circle,#fff3bf,#e2a43d 68%,#8b5118);box-shadow:0 0 18px rgba(255,201,83,.62);animation:loadingOrbit 1.25s linear infinite}
+.loading-orbit i:nth-child(2){animation-delay:-.42s}.loading-orbit i:nth-child(3){animation-delay:-.84s}
+@keyframes loadingOrbit{from{transform:rotate(0deg) translateX(28px) rotate(0deg)}to{transform:rotate(360deg) translateX(28px) rotate(-360deg)}}
+.loading-track{width:100%;height:8px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;border:1px solid rgba(255,217,142,.20)}
+.loading-track span{display:block;width:0;height:100%;border-radius:inherit;background:linear-gradient(90deg,#5accc3,#f0be61,#ffd98e);box-shadow:0 0 14px rgba(255,205,108,.46);transition:width .2s ease}
+.loading-label{margin-top:10px;font-size:12px;color:#cdbb9b;letter-spacing:.08em}
+.orientation-guard{display:none;position:absolute;inset:0;z-index:110;place-items:center;background:rgba(7,8,13,.96);backdrop-filter:blur(8px);text-align:center}
+.orientation-guard.show{display:grid}.orientation-guard div{display:grid;gap:8px;padding:24px}.orientation-guard strong{font:900 30px "STKaiti","KaiTi",serif;color:#f1d18a}.orientation-guard span{color:#c9b898;font-size:13px}
+.tutorial{display:none;position:absolute;inset:0;z-index:95;place-items:end center;padding:0 7% 10%;pointer-events:none}.tutorial.show{display:grid}
+.tutorial-card{width:100%;padding:20px 20px 18px;border-radius:24px;background:linear-gradient(180deg,rgba(37,31,34,.94),rgba(14,14,19,.95));border:1px solid rgba(255,218,143,.42);box-shadow:0 20px 55px rgba(0,0,0,.45),inset 0 0 30px rgba(255,213,126,.025);backdrop-filter:blur(14px);text-align:center;pointer-events:auto}
+.tutorial-step{font-size:11px;letter-spacing:.20em;color:#bca57f}.tutorial-icon{width:64px;height:64px;margin:10px auto 6px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,214,130,.48);background:radial-gradient(circle,rgba(255,207,112,.20),rgba(22,20,24,.60) 70%);color:#ffe0a0;font-size:32px}
+.tutorial-card h2{margin:4px 0;color:#ffe8b5;font:900 24px "STKaiti","KaiTi",serif}.tutorial-card p{margin:5px auto 12px;max-width:28em;color:#d8c6a7;font-size:13px;line-height:1.7}
+.tutorial-card button{min-width:50%;padding:10px 18px;border-radius:999px;border:1px solid #a66c2d;background:linear-gradient(#ffe7a4,#d79a43);color:#5c3218;font-weight:900}
+.tutorial-dots{display:flex;justify-content:center;gap:6px;margin-bottom:12px}.tutorial-dots i{width:6px;height:6px;border-radius:50%;background:#6c5d4d}.tutorial-dots i.on{background:#ffd279;box-shadow:0 0 9px #e6ac44}
+.settings-row{display:flex;justify-content:center;gap:5px;flex-wrap:wrap;margin:2px 0 8px}.panel .settings-row button{min-width:auto;margin:0;padding:7px 9px;background:rgba(31,80,74,.86);border-color:#4a897d;color:#f3ddae;font-size:11px}.panel .settings-row button.off{background:rgba(89,78,67,.60);color:#b7aa96;border-color:#8a7760}
+.result-best{padding:7px 12px;margin:3px 0 8px;border-radius:12px;background:rgba(193,137,59,.10);color:#9b6b32;font-weight:800;font-size:12px}
+html.screenshot-mode .orientation-guard,html.screenshot-mode .tutorial{display:none!important}
+
+/* v10: one portrait playfield on both desktop and mobile; no stretching. */
+.game{width:min(100vw,56.25dvh,900px);height:min(100dvh,177.7778vw,1600px);container-type:inline-size}
+button{cursor:pointer;font:inherit}
+button:disabled{cursor:default;filter:saturate(.45);opacity:.62}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid #eac680;outline-offset:4px}
+.game.is-paused .speed-overlay i,.game.is-paused .message{animation-play-state:paused!important}
+.hud{padding-top:env(safe-area-inset-top)}
+.stat{border:1px solid #bb9963;border-radius:99px;background:linear-gradient(#252326ee,#13151dee);min-height:0;height:3.5%;display:flex;align-items:center;gap:5px;padding:0 3%;box-shadow:inset 0 0 10px #aa794415}
+.stat-label{color:#f5dfae;font-family:"STKaiti","KaiTi",serif;font-size:3.1cqw;white-space:nowrap}
+.stat .value{font-size:4.2cqw;right:7%}
+.score{left:18%;top:1.2%;width:34%}.distance{left:18%;top:5.1%;width:32%}
+.coinbar{left:65%;right:auto;top:1.2%;width:24%;height:3.5%}.coinbar .value{font-size:3.9cqw}
+.pause-btn{width:9%;right:1%;top:.4%;min-height:32px}
+.hero-name{font-size:3.8cqw;top:10.2%}.hero-sub{font-size:1.8cqw;top:13.2%}
+.power-status{position:absolute;left:19%;top:9.2%;font-size:2.15cqw;color:#9fd9cf;text-shadow:0 1px 4px #000}
+.combo-live{position:absolute;right:3%;top:12%;font:italic 700 5.6cqw Georgia,serif;color:#ffdc8b;text-shadow:0 2px 8px #3b170c}
+#dashLabel{position:absolute;left:0;right:0;bottom:0;font-size:2.7cqw;color:#ffe7af;text-shadow:0 2px 4px #000}
+.version-badge{font-size:2.3cqw;letter-spacing:.18em;color:#d6b685;margin:0 0 12px}
+.title-copy{font-size:8.3cqw;top:29%;text-shadow:0 1px #fff6dd}
+.start-btn{width:65%}.start-btn span{padding-left:14%;font-size:4.2cqw}
+.sub{font-size:3cqw}.help{font-size:2.1cqw}
+.panel{width:82%;min-height:0;max-height:88%;overflow:auto;padding:8% 7%;border:1px solid #caa168;border-radius:22px;background:linear-gradient(160deg,#eee0c8f5,#cba976f8);box-shadow:0 15px 70px #0009;gap:9px}
+.panel h2{font-size:6.8cqw}.panel p{font-size:3cqw;margin:4px 0}.panel button{font-size:3.5cqw;min-height:40px}.panel .settings-row button{font-size:2.5cqw}
+.panel .result-stats{font:700 4.1cqw/1.9 Georgia,serif}.result-best{font-size:2.7cqw}
+#pauseReason{min-height:2.5em}
+.loading-screen[hidden]{display:none!important}
+.loading-screen.failed{background:radial-gradient(ellipse at top,#28313f,#101322 65%)}
+.loading-screen.failed .loading-orbit,.loading-screen.failed .loading-track{display:none}
+#loadingLabel{overflow-wrap:anywhere;line-height:1.7}
+#retryLoad{border:1px solid #dfb67b;border-radius:99px;padding:12px 25px;background:#d9af6d;color:#201813;margin:18px 0 5px}
+#loadHelp{font-size:12px;line-height:1.7;color:#c9bdab}
+.tutorial-card{max-height:52dvh;overflow:auto}
+.tutorial-card h2{font-size:5.5cqw}.tutorial-card p{font-size:3cqw}.tutorial-card button{font-size:3.3cqw;min-height:40px}
+html.screenshot-mode.compare-mode .game{width:min(100vw,56.25dvh,900px)!important;height:min(100dvh,177.7778vw,1600px)!important}
+html.screenshot-mode.compare-mode .compare-controls{display:flex!important;width:94%;gap:5px;padding:8px;flex-wrap:wrap;justify-content:center}
+.compare-controls input{width:30%;min-width:50px}
+.compare-controls button{font-size:11px}
+
+.quality-panel button{border:1px solid rgba(255,220,150,.25);border-radius:5px;padding:5px 6px;background:#292831;color:#f6e6bf;font:inherit;cursor:pointer}
+.quality-panel button:focus-visible{outline:2px solid #f6d585;outline-offset:2px}
+.hearts{transition:clip-path .18s ease}
+.skill-holder{position:absolute;left:.7%;top:20.2%;width:10.2%;aspect-ratio:235/516}
+.skill-holder .skill{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.skill-cooldown{position:absolute;left:23%;top:73.2%;width:54%;height:7.5%;display:grid;place-items:center;
+  border-radius:3px;background:#15171d;color:#f4e3be;font:700 clamp(9px,1.35cqw,14px)/1 Georgia,"Times New Roman",serif;
+  text-shadow:0 1px 2px #000;white-space:nowrap}
+
+/* Use the supplied Dunhuang frame art instead of plain placeholder pills. */
+.stat{display:block;height:3.7%;min-height:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.stat-art{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.stat-label{display:none}
+.score{left:18%;top:1.1%;width:32%;height:3.9%}
+.distance{left:18%;top:5.2%;width:32%;height:3.6%}
+.coinbar{left:64.5%;right:auto;top:1.35%;width:24%;height:3.8%}
+.score .value{right:8%;font-size:4.1cqw}.distance .value{right:11%;font-size:4.1cqw}
+.coinbar .value{right:15%;font-size:4.2cqw}
+.hearts{left:21.8%;top:9.25%;width:15.5%;transition:clip-path .18s ease}
+.progress{left:18%;top:7.8%;width:33.5%}
+.combo-widget{position:absolute;z-index:1;right:0;top:10.7%;width:21%;aspect-ratio:422/335}
+.combo-art{display:none;position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.combo-live{position:absolute;left:0;top:19%;width:100%;font:italic 900 5cqw/1 Georgia,"Times New Roman",serif;
+  text-align:center;color:#ffdc8b;text-shadow:0 2px 8px #3b170c;white-space:nowrap}
+.power-status{z-index:2;left:auto;right:3%;top:17.2%;font-size:2.2cqw;color:#f4dfb8;text-shadow:0 1px 4px #000}
+.power-status:empty{display:none}
+#dashLabel{display:none}
+html.screenshot-mode .combo-art{display:block}
+html.screenshot-mode .combo-live{display:none}
+
+.overlay{backdrop-filter:none;background:linear-gradient(#0b102022,#150e0d33 46%,#100908cd)}
+.game:not(.running) .hud{visibility:hidden}
+.title-copy,.start-btn span{display:grid;position:absolute;inset:0;place-items:center;color:#ffe3a1;text-shadow:0 2px 3px #1a0e09;padding:0 0 0 .12em;letter-spacing:.12em}
+.title-copy{font-size:8cqw;transform:translateY(2%)}
+.start-btn span{font-size:4.6cqw;transform:translateY(3%)}
+.start-box{height:92%;display:flex;flex-direction:column;align-items:center}
+.title-wrap{width:94%;margin-top:10%}
+.sub{margin:-2% auto 0;font-size:3.2cqw;text-shadow:0 1px 5px black}
+.version-badge{order:-1;display:none}
+.start-btn{margin-top:auto;width:68%;aspect-ratio:324/154}
+.help{font-size:2.45cqw;margin:0}
+.hero-sub{font-size:2.5cqw}
+.tutorial{place-items:start center;padding-top:28%}
+.tutorial-card{padding:3cqw}
+.tutorial-icon{width:9cqw;height:9cqw;font-size:6cqw;margin:1cqw auto}
+.tutorial-card p{margin:1cqw auto}
+.tutorial-dots{margin-bottom:1cqw}
+/* Legacy decoration contains a baked score and stray pixels from the atlas. */
+.hud img.combo-art,.hud .progress,.hud .swipe-hint{display:none}
+.hud .hearts{top:8.45%}
+.action-button img{clip-path:ellipse(40% 43% at 59% 49%)}
+.hud .combo-widget{width:auto;right:3%;top:10%}
+.combo-live{position:relative;display:block;font-size:4.4cqw}
+.power-status{top:14%;font-size:2.7cqw}
+.message{top:23%;font-size:3.4cqw;white-space:nowrap}
+.cue{position:absolute;top:38%;left:50%;transform:translateX(-50%);border:1px solid #fad18e;background:#201818d9;color:#ffdf99;padding:1cqw 3cqw;border-radius:3cqw;font-weight:800;font-size:3.6cqw}
+.cue.urgent{color:white;background:#972c13}
+.cue:empty{display:none}
+@media (max-height:540px){.tutorial-card{padding:1.5cqw}.tutorial-icon{display:none}.panel{padding:4%}.panel button{margin:1px}}

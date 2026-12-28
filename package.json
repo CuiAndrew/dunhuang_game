@@ -8,6 +8,10 @@
     "test": "tests"
   },
   "scripts": {
+    "dev": "npm --prefix dunhuang_runner_vite_v10 run dev",
+    "build": "npm --prefix dunhuang_runner_vite_v10 run build",
+    "preview": "npm --prefix dunhuang_runner_vite_v10 run preview",
+    "test:runner": "npm --prefix dunhuang_runner_vite_v10 test",
     "test": "node --test tests/*.test.mjs"
   },
   "keywords": [],

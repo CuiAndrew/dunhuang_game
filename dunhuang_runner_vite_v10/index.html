@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#090b13" />
+  <link rel="icon" href="./assets/art1/coins/coin.png">
+  <title>敦煌逃亡 · 月夜长桥</title>
+  <style>
+    .loading-screen{position:absolute;inset:0;background:#101322;color:#f3d399;z-index:120;display:grid;place-items:center}
+    .loading-screen[hidden],[hidden]{display:none!important}
+  </style>
+</head>
+<body>
+<main class="game is-paused" id="game" aria-label="敦煌逃亡游戏">
+  <section class="loading-screen" id="loadingScreen">
+    <div class="loading-inner">
+      <div class="loading-mark">敦煌逃亡</div>
+      <div class="loading-orbit"><i></i><i></i><i></i></div>
+      <div class="loading-track"><span id="loadingBar"></span></div>
+      <div class="loading-label" id="loadingLabel" role="status">正在进入莫高窟…</div>
+      <button type="button" id="retryLoad" hidden>重新载入</button>
+      <p id="loadHelp" hidden>本地运行请使用 npm run dev。图形不可用时，请开启浏览器硬件加速后再试。不会清除你的存档。</p>
+    </div>
+  </section>
+  <section class="orientation-guard" id="orientationGuard">
+    <div><strong>请竖屏体验</strong><span>《敦煌逃亡》为竖屏跑酷游戏</span><span>旋转设备后即可继续</span></div>
+  </section>
+  <canvas id="stage" width="900" height="1600"></canvas>
+  <div class="grade"></div>
+  <div class="speed-overlay"><i></i><i></i><i></i><i></i></div>
+  <div class="vignette"></div>
+
+  <div class="hud">
+    <img class="portrait" src="./assets/art1/hud/portrait.png" alt="">
+    <div class="stat score" aria-label="分数">
+      <img class="stat-art" src="./assets/hud/score.png" alt="">
+      <span class="value" id="score">0</span>
+    </div>
+    <div class="stat distance" aria-label="距离">
+      <img class="stat-art" src="./assets/hud/distance.png" alt="">
+      <span class="value" id="distance">0 m</span>
+    </div>
+    <div class="stat coinbar" aria-label="铜钱">
+      <img class="stat-art" src="./assets/hud/coin_bar.png" alt="">
+      <span class="value" id="coinCount">0</span>
+    </div>
+
+    <div class="hero-name">飞天·新月</div>
+    <div class="hero-sub"><span id="gap">石兽距你 9 米</span></div>
+    <img class="progress" src="./assets/hud/progress.png" alt="">
+    <img class="hearts" id="heartDisplay" src="./assets/hud/hearts.png" alt="剩余三颗生命心">
+    <div class="power-status" id="powerStatus">拾取道具获得增益</div>
+
+    <button class="pause-btn" id="pauseButton" aria-label="暂停"><img src="./assets/hud/pause.png" alt=""></button>
+    <div class="combo-widget" aria-label="连击">
+      <img class="combo-art" src="./assets/hud/combo.png" alt="">
+      <span class="combo-live" id="comboValue">连击 ×0</span>
+    </div>
+
+    <div class="calligraphy">莫高窟<small>千年一梦 · 敦煌</small></div>
+
+    <div class="skill-holder" aria-label="神行飞天技能冷却">
+      <img class="skill" src="./assets/hud/skill.png" alt="">
+      <span class="skill-cooldown" id="skillCooldown">就绪</span>
+    </div>
+
+    <img class="swipe-hint" src="./assets/hud/swipe_hint.png" alt="">
+    <button class="action-button" id="actionButton" aria-label="神行加速"><img src="./assets/hud/action_button.png" alt=""><span id="dashLabel">神行</span></button>
+
+    <div class="poem">大漠有梦<br>而你，正奔向更远的光</div>
+    <div class="footer-line">丝路长风 · 跑向千年</div>
+    <div id="cue" class="cue"></div>
+    <div class="message" id="message" role="status"></div>
+  </div>
+
+  <section class="overlay" id="startOverlay">
+    <div class="start-box">
+      <div class="title-wrap">
+        <img class="title-art" src="./assets/art1/ui/title_plaque.png" alt="">
+        <div class="title-copy">敦煌逃亡</div>
+      </div>
+      <p class="sub">甩开追来的石兽，奔向月下的莫高窟。</p>
+      <div class="version-badge">月 夜 长 桥</div>
+      <button class="start-btn" id="startButton" disabled>
+        <img src="./assets/art1/ui/start_button.png" alt="">
+        <span>开始逃亡</span>
+      </button>
+      <div class="help">← → / A D 换道 · Space/↑ 跳跃 · ↓ 滑铲 · F 神行 · P 暂停 · 手机滑动</div>
+    </div>
+  </section>
+
+  <section class="modal" id="pauseModal">
+    <div class="panel">
+
+      <h2>暂停</h2>
+      <p id="pauseReason">丝路长风仍在等待。</p>
+      <div class="settings-row">
+        <button class="setting-toggle" id="musicToggle">音乐 ✓</button>
+        <button class="setting-toggle" id="sfxToggle">音效 ✓</button>
+        <button class="setting-toggle" id="vibrationToggle">震动 ✓</button>
+      </div>
+      <button id="resumeButton">继续游戏</button>
+      <button id="restartFromPause">重新开始</button>
+    </div>
+  </section>
+
+  <section class="modal" id="resultModal">
+    <div class="panel">
+
+      <h2 id="resultTitle">本次旅程</h2>
+      <div class="result-stats" id="resultStats"></div>
+      <div class="result-best" id="resultBest"></div>
+      <button id="restartButton">再次出发</button>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

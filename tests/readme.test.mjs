@@ -30,7 +30,11 @@ test('README documents real setup, runtime requirements, and controls', () => {
     assert.ok(readme.includes(text), `README must include ${text}`);
   }
 
-  assert.doesNotMatch(readme, /^npm run (?:dev|build)$/m, 'README must not present unavailable npm scripts as launch commands');
+  const { scripts } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
+  for (const [, name] of readme.matchAll(/^npm run ([\w:-]+)/gm)) {
+    assert.ok(scripts[name], `README refers to missing script ${name}`);
+  }
+  assert.match(scripts.dev, /dunhuang_runner_vite_v10 run dev/);
 });
 
 test('README local Markdown links point to existing files', () => {

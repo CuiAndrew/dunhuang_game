@@ -1,0 +1,373 @@
+{
+  "version": "10.0",
+  "design_resolution": [
+    900,
+    1600
+  ],
+  "asset_rules": {
+    "independent_png": "one gameplay object per file",
+    "transparent_background": true,
+    "trimmed_bounds": true,
+    "runtime_anchor": "normalized [x,y], bottom-center for world objects",
+    "screenshot_route": "?shot=1&scene=hero"
+  },
+  "assets": {
+    "hud/action_button.png": {
+      "size": [
+        405,
+        355
+      ],
+      "mode": "RGBA"
+    },
+    "hud/coin_bar.png": {
+      "size": [
+        487,
+        128
+      ],
+      "mode": "RGBA"
+    },
+    "hud/combo.png": {
+      "size": [
+        422,
+        335
+      ],
+      "mode": "RGBA"
+    },
+    "hud/distance.png": {
+      "size": [
+        537,
+        126
+      ],
+      "mode": "RGBA"
+    },
+    "hud/hearts.png": {
+      "size": [
+        420,
+        150
+      ],
+      "mode": "RGBA"
+    },
+    "hud/pause.png": {
+      "size": [
+        180,
+        235
+      ],
+      "mode": "RGBA"
+    },
+    "hud/progress.png": {
+      "size": [
+        475,
+        150
+      ],
+      "mode": "RGBA"
+    },
+    "hud/score.png": {
+      "size": [
+        568,
+        140
+      ],
+      "mode": "RGBA"
+    },
+    "hud/skill.png": {
+      "size": [
+        235,
+        516
+      ],
+      "mode": "RGBA"
+    },
+    "hud/swipe_hint.png": {
+      "size": [
+        585,
+        185
+      ],
+      "mode": "RGBA"
+    },
+    "scenery/lantern_left.png": {
+      "size": [
+        112,
+        220
+      ],
+      "mode": "RGBA"
+    },
+    "scenery/lantern_right.png": {
+      "size": [
+        127,
+        260
+      ],
+      "mode": "RGBA"
+    },
+    "scenery/rail_left.png": {
+      "size": [
+        285,
+        235
+      ],
+      "mode": "RGBA"
+    },
+    "scenery/rail_right.png": {
+      "size": [
+        332,
+        235
+      ],
+      "mode": "RGBA"
+    },
+    "art1/background/hero_scene.png": {
+      "size": [
+        941,
+        1672
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "mode": "RGB"
+    },
+    "art1/character/jump.png": {
+      "size": [
+        388,
+        419
+      ],
+      "anchor": [
+        0.5,
+        0.88
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_00.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_01.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_02.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_03.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_04.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_05.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_06.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/run/run_07.png": {
+      "size": [
+        685,
+        703
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/slide.png": {
+      "size": [
+        453,
+        330
+      ],
+      "anchor": [
+        0.5,
+        0.9
+      ],
+      "mode": "RGBA"
+    },
+    "art1/coins/coin.png": {
+      "size": [
+        384,
+        384
+      ],
+      "mode": "RGBA"
+    },
+    "art1/hud/portrait.png": {
+      "size": [
+        398,
+        438
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "mode": "RGBA"
+    },
+    "art1/obstacles/brazier.png": {
+      "size": [
+        480,
+        520
+      ],
+      "anchor": [
+        0.5,
+        0.95
+      ],
+      "mode": "RGBA"
+    },
+    "art1/obstacles/crate.png": {
+      "size": [
+        520,
+        420
+      ],
+      "anchor": [
+        0.5,
+        0.96
+      ],
+      "mode": "RGBA"
+    },
+    "art1/obstacles/gate.png": {
+      "size": [
+        768,
+        620
+      ],
+      "anchor": [
+        0.5,
+        0.96
+      ],
+      "mode": "RGBA"
+    },
+    "art1/obstacles/rubble.png": {
+      "size": [
+        600,
+        380
+      ],
+      "anchor": [
+        0.5,
+        0.95
+      ],
+      "mode": "RGBA"
+    },
+    "art1/props/lotus_orb.png": {
+      "size": [
+        420,
+        420
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "mode": "RGBA"
+    },
+    "art1/props/magnet.png": {
+      "size": [
+        380,
+        430
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "mode": "RGBA"
+    },
+    "art1/props/shield.png": {
+      "size": [
+        430,
+        430
+      ],
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "mode": "RGBA"
+    },
+    "art1/ui/start_button.png": {
+      "size": [
+        324,
+        154
+      ],
+      "mode": "RGBA"
+    },
+    "art1/ui/title_plaque.png": {
+      "size": [
+        539,
+        270
+      ],
+      "mode": "RGBA"
+    }
+  },
+  "alignment_reference": "/reference/final_target.png",
+  "runtime": "Vite + npm three@0.180.0",
+  "runtime_animation": {
+    "run_sequence_frames": [
+      "assets/art1/character/run/run_00.png",
+      "assets/art1/character/run/run_01.png",
+      "assets/art1/character/run/run_02.png",
+      "assets/art1/character/run/run_03.png",
+      "assets/art1/character/run/run_04.png",
+      "assets/art1/character/run/run_05.png",
+      "assets/art1/character/run/run_06.png",
+      "assets/art1/character/run/run_07.png"
+    ],
+    "run_fps": 11.5,
+    "note": "direction 1 cropped 8-frame back-view cycle with a shared trimmed bounds"
+  },
+  "scenery_parallax": {
+    "source": "art1/background/hero_scene.png",
+    "runtime": "Opaque panorama with camera offset, live perspective floor and instanced bridge"
+  },
+  "presentation_fx": {
+    "player_shadow": "soft ground plane with jump-distance scaling",
+    "player_rim": "dual teal/gold additive sprite rims",
+    "shield": "animated radial ShaderMaterial energy bubble",
+    "ribbons": "ShaderMaterial silk shimmer",
+    "motion_streaks": "Three.js world-space LineSegments",
+    "perf_hud": "?perf=1"
+  },
+  "quality_system": {
+    "tiers": [
+      "high",
+      "medium",
+      "low"
+    ],
+    "auto_downgrade_threshold_fps": 46,
+    "sustained_windows": 3,
+    "auto_upgrade": false,
+    "manual_query": "?quality=high|medium|low",
+    "debug_query": "?qualityPanel=1&perf=1"
+  },
+  "player_test_features": {
+    "loading": "progress screen + preload callback",
+    "audio": "Web Audio synthesized ambience and SFX",
+    "tutorial": "first-run 4-step onboarding",
+    "persistence": "localStorage profile/settings/best score",
+    "lifecycle": "visibility/focus/orientation pause handling",
+    "orientation_guard": "portrait-only mobile protection",
+    "result_flow": "best score and best distance persistence"
+  },
+  "release_notes": {
+    "scope": "v10 direction 1 cinematic art pass with desktop-playable portrait layout",
+    "pause_reasons": [
+      "manual",
+      "background",
+      "orientation",
+      "webgl"
+    ],
+    "run_frames": "direction 1 8-frame cropped back-view cycle with shared bounds",
+    "hud": "baked direction 1 score/distance/coin panels plus live values for state changes",
+    "verification": "npm test, npm run check, npm run test:e2e, npm run test:play"
+  }
+}

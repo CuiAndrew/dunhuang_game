@@ -2,7 +2,16 @@
 
 一款以敦煌壁画为视觉主题的浏览器 3D 跑酷原型。玩家沿着不断延伸的三车道路线前进，躲避障碍、收集铜钱，并在追兵逼近前尽可能跑得更远。
 
-当前仓库根目录是原生 JavaScript ES Modules 应用：Three.js 通过 import map 从 CDN 加载，游戏页面由静态 HTTP 服务器提供；项目没有单独的打包步骤。`dunhuang_runner_vite_v10/` 是参考素材与实现，不是根项目的启动目录。
+## 月夜长桥 · 当前试玩入口
+
+使用 Node 22.12 或更高版本，在仓库根目录执行以下命令。
+
+```sh
+npm ci --prefix dunhuang_runner_vite_v10
+npm run dev
+```
+
+打开 [本机游戏](http://127.0.0.1:4173/)。[新版操作与测试说明](dunhuang_runner_vite_v10/README.md) 记录了画面、操作和存档机制。以下内容仅适用于保留的根目录静态原型。
 
 ## 当前内容
 
