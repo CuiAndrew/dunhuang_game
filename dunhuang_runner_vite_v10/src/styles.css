@@ -348,3 +348,42 @@ html.screenshot-mode .combo-live{display:none}
 .cue.urgent{color:white;background:#972c13}
 .cue:empty{display:none}
 @media (max-height:540px){.tutorial-card{padding:1.5cqw}.tutorial-icon{display:none}.panel{padding:4%}.panel button{margin:1px}}
+
+/* The original art has painted controls. Bind real HTML buttons to those
+   rectangles using percentages of the uncropped panel, at any viewport. */
+.modal .panel{isolation:isolate;display:block;position:relative;width:92%;aspect-ratio:371/424;
+  padding:0;border:none;border-radius:0;background:none;box-shadow:none;overflow:visible}
+.modal .panel-bg{pointer-events:none}
+.modal .panel h2,.modal .panel p,.modal .settings-row,.modal .panel>button,
+.modal .result-stats,.modal .result-best{position:absolute;margin:0}
+.modal .panel h2{inset:21% 12% auto;color:#6b3419;font-size:5.6cqw;line-height:1.15}
+.modal #pauseReason{top:28%;left:19%;width:63%;font-size:3cqw;line-height:1.3}
+.modal .settings-row{top:37%;left:18%;width:66%;gap:1cqw;flex-wrap:nowrap}
+.modal .settings-row button{flex:1;white-space:nowrap;padding:1.8cqw .3cqw;min-height:0;font-size:2.85cqw}
+.modal .panel>button{left:25%;width:56%;height:14%;min-width:0;min-height:0;
+  padding:0;border:0;background:none;box-shadow:none;display:grid;place-items:center;
+  color:#603117;font:900 4.5cqw "STKaiti","KaiTi",serif}
+.modal .panel>button:active{transform:scale(.96)}
+.modal .panel>button:not(#returnButton)::before{content:"";position:absolute;inset:14% 16%;z-index:-1;
+  border-radius:99px;background:radial-gradient(ellipse,#ffdf92 35%,#ffcc6d 68%,transparent 71%)}
+#resumeButton{top:49%}
+#restartFromPause{top:65%;color:#ffe7ac}
+.modal .panel>button#restartFromPause::before{background:radial-gradient(ellipse,#154546 35%,#1c504f 68%,transparent 71%)}
+#resultModal .panel{aspect-ratio:404/493}
+#resultModal h2{top:24.5%;font-size:5.1cqw}
+.modal .result-stats{display:grid;grid-template-rows:repeat(3,1fr);inset:36% 24% 31% 37.5%;
+  font:600 3.6cqw/1.1 "PingFang SC",sans-serif;color:#693f21}
+.modal .result-stats div{display:flex;align-items:center;justify-content:space-between}
+.modal .result-stats b{font:700 3.8cqw Georgia,serif}
+.modal .result-best{top:31%;left:16%;width:72%;font-size:2.9cqw;padding:0;background:none;color:#84552a}
+#returnButton{left:19%;top:71%;width:19%;height:15%}
+#restartButton{left:41%;top:71%;width:45%;height:15%;font-size:4.1cqw}
+.pursued .poem,.pursued .footer-line{visibility:hidden}
+@media (max-aspect-ratio:9/16){
+  body::before{content:"";position:fixed;inset:-30px;pointer-events:none;
+    background:linear-gradient(#10142270,#19121aba),url('/assets/art1/background/hero_scene.png') center/cover;
+    filter:blur(16px)}
+}
+.pursued .vignette{box-shadow:inset 0 0 85px rgba(1,2,8,.19),inset 0 -90px 80px rgba(3,2,6,.15)}
+.modal .result-stats b{white-space:nowrap}
+.modal .result-stats b.long{font-size:3cqw}

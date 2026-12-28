@@ -307,6 +307,27 @@
         270
       ],
       "mode": "RGBA"
+    },
+    "ui/pause_panel.png": {
+      "size": [
+        371,
+        424
+      ],
+      "mode": "RGBA"
+    },
+    "ui/result_panel.png": {
+      "size": [
+        404,
+        493
+      ],
+      "mode": "RGBA"
+    },
+    "art1/character/guardian.png": {
+      "size": [
+        1254,
+        1254
+      ],
+      "mode": "RGBA"
     }
   },
   "alignment_reference": "/reference/final_target.png",

@@ -14,7 +14,7 @@ import { loadProfile, saveProfile } from "./storage.js";
 import { AudioManager } from "./audio.js";
 import { TutorialController } from "./onboarding.js";
 import { GameLifecycle } from "./lifecycle.js";
-import { createBeast } from "./beast.js";
+import { createBeast, placeGuardian } from "./beast.js";
 import { clearLane, chaseGap, stepSpeed, PauseReasons, frameTiming, crossesPlayer, sameLaneAtContact, canEvade } from "./runtime.js";
 
 export async function initGame(onProgress=()=>{}) {
@@ -106,6 +106,7 @@ export async function initGame(onProgress=()=>{}) {
 
   const urls = {
     distant: COMPOSITION.background.source,
+    guardian: "./assets/art1/character/guardian.png",
     jump: "./assets/art1/character/jump.png",
     slide: "./assets/art1/character/slide.png",
 
@@ -185,16 +186,12 @@ export async function initGame(onProgress=()=>{}) {
   // by almost 100px, so registering the entire canvas causes sideways jitter.
   const runAnchors = [492,497,434,434,500,455,403,439].map(x=>x/685);
   const LANES = [-2.65, 0, 2.65];
-  const beast = createBeast();
-  scene.add(beast);
+  let beast;
   let gap=9, stumble=0;
   function updateChase(dt) {
     gap=chaseGap(lives,gap,dt,dashCooldown>7);
-    beast.visible=gap<7;
-    beast.position.x=THREE.MathUtils.damp(beast.position.x,player.position.x,3,dt);
-    beast.position.setY(COMPOSITION.road.y+Math.abs(Math.sin(time*8))*.14);
-    beast.position.z=PLAYER_Z+gap;
-    beast.rotation.z=Math.sin(time*8)*.05;
+    placeGuardian(beast,camera,gap,player.position.x/LANES[2],time*8,dt);
+    gameEl.classList.toggle("pursued",beast.visible);
   }
   const PLAYER_Z = COMPOSITION.player.z;
 
@@ -593,6 +590,7 @@ export async function initGame(onProgress=()=>{}) {
       const on=!!profile.settings[key];
       el.textContent=`${label} ${on?"✓":"✕"}`;
       el.classList.toggle("off",!on);
+      el.setAttribute("aria-pressed",String(on));
     }
   }
 
@@ -701,7 +699,8 @@ export async function initGame(onProgress=()=>{}) {
 
   function resetGame() {
     tutorial?.hide();
-    gap=9; stumble=0; beast.visible=false; beast.position.x=0;
+    gap=9; stumble=0; beast.visible=false; beast.userData.lane=0;
+    gameEl.classList.remove("pursued");
     textures.distant.offset.set(.012,.012);
     touchStart=null;
     footstepFX?.clear();
@@ -810,12 +809,14 @@ export async function initGame(onProgress=()=>{}) {
     profile.totalCoins=(profile.totalCoins||0)+Math.floor(coins);
     saveProfile(profile);
 
-    $("resultStats").innerHTML=
-      `分数 ${finalScore.toLocaleString("en-US")}<br>`+
-      `距离 ${finalDistance.toLocaleString("en-US")} 米<br>`+
-      `铜钱 ${Math.floor(coins).toLocaleString("en-US")}`;
-    $("resultBest").innerHTML=
-      `最高分 ${profile.bestScore.toLocaleString("en-US")} · 最远 ${profile.bestDistance.toLocaleString("en-US")} 米`;
+    $("resultScore").textContent=finalScore.toLocaleString("en-US");
+    $("resultCoins").textContent=Math.floor(coins).toLocaleString("en-US");
+    $("resultDistance").textContent=finalDistance.toLocaleString("en-US")+" 米";
+    for(const value of $("resultStats").querySelectorAll("b")){
+      value.classList.toggle("long",value.textContent.length>9);
+    }
+    $("resultBest").textContent=
+      `最高 ${profile.bestScore.toLocaleString("en-US")} · 最远 ${profile.bestDistance.toLocaleString("en-US")} 米`;
     $("resultTitle").textContent=wasBest?"新的旅程纪录":"石兽追上了你";
     $("resultModal").classList.add("show");
   }
@@ -1071,7 +1072,7 @@ export async function initGame(onProgress=()=>{}) {
       }
 
       updatePlayer(dt);
-      if(!tutorialMode) { updateEntities(dt); updateChase(dt); }
+      if(!tutorialMode) updateEntities(dt);
       if (!running) { updateHUD(); return; }
       updateBurst(dt);
       footstepFX?.update(dt);
@@ -1079,6 +1080,7 @@ export async function initGame(onProgress=()=>{}) {
       updateDust(dt);
       motionStreaks?.update(dt,speed,quality.streaks);
       updateCamera(dt);
+      if(!tutorialMode) updateChase(dt);
       updateHUD();
 
     }
@@ -1178,6 +1180,8 @@ export async function initGame(onProgress=()=>{}) {
     onProgress({progress:.42,text:"载入飞天角色动画…"});
     runTextures.push(...await Promise.all(runUrls.map(async url=>setTextureDefaults(await loader.loadAsync(url)))));
     onProgress({progress:.60,text:"构建莫高窟远近景…"});
+    beast=createBeast(textures.guardian);
+    scene.add(beast);
     createBackground();
     onProgress({progress:.76,text:"生成道路、雾效与光影…"});
     createRoad();
@@ -1212,6 +1216,13 @@ export async function initGame(onProgress=()=>{}) {
   $('startButton').addEventListener('click', () => startGame());
   $('pauseButton').addEventListener('click', () => togglePause());
   $('resumeButton').addEventListener('click', () => togglePause(false));
+  $('returnButton').addEventListener('click', () => {
+    if (!gameOver) return;
+    resetGame();
+    $('resultModal').classList.remove('show');
+    $('startOverlay').classList.remove('hidden');
+    $('startButton').focus();
+  });
   $('restartButton').addEventListener('click', () => startGame());
   $('restartFromPause').addEventListener('click', () => startGame({restart:true}));
   $('actionButton').addEventListener('click', dash);

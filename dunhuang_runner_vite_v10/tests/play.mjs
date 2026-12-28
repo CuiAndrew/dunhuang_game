@@ -42,6 +42,17 @@ try {
   await press('#pauseButton');
   const paused=await state();assert.ok(paused.paused);
   await page.waitForTimeout(300);assert.equal((await state()).time,paused.time);
+  await shot('pause');
+  assert.ok(await page.locator('#restartFromPause').evaluate(button=>
+    getComputedStyle(button,'::before').backgroundImage.includes('rgb(21, 69, 70)')));
+  for (const selector of ['#resumeButton','#restartFromPause','#musicToggle','#sfxToggle','#vibrationToggle']){
+    assert.ok(await page.locator(selector).evaluate(button=>{
+      const rect=button.getBoundingClientRect();
+      return document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2)===button;
+    }), selector);
+  }
+  await press('#musicToggle');
+  await press('#musicToggle');
   await press('#resumeButton');
   await page.waitForFunction(()=>window.__APP__.status().lives===2);
   await gesture('ArrowRight',90,0);
@@ -54,10 +65,10 @@ try {
   const fresh=await state();
   assert.equal(fresh.lives,3);assert.equal(fresh.gap,9);assert.equal(fresh.shieldActive,false);
   assert.equal(fresh.dashCooldown,0);
-  if (!mobile) {
+  {
     // Stay on course for the first jump, then deliberately run into three hazards.
     await page.waitForFunction(()=>window.__APP__.status().nextHazard?.eta<.43);
-    await page.keyboard.press('Space');
+    await gesture('Space',0,-90);
     await page.waitForFunction(()=>window.__APP__.status().distance>39);
     assert.equal((await state()).lives,3);
     await page.waitForFunction(()=>{
@@ -70,9 +81,16 @@ try {
     assert.equal((await state()).gap,0);
     await page.locator('#resultModal').waitFor({state:"visible"});
     await shot("result");
+    assert.ok(await page.locator('#resultStats div').evaluateAll(rows=>rows.every(row=>
+      row.scrollWidth<=row.clientWidth+1 && row.scrollHeight<=row.clientHeight+1)));
+    assert.equal(await page.locator('#resultScore').textContent(),Math.floor((await state()).score).toLocaleString('en-US'));
     const bank=await page.evaluate(()=>window.__APP__.profile().totalCoins);
     assert.equal(bank,(await state()).coins);
-    await press('#restartButton');
+    assert.equal(await page.locator('#resultCoins').textContent(),String(bank));
+    if (mobile) {
+      await press('#returnButton');
+      await press('#startButton');
+    } else await press('#restartButton');
     assert.equal((await state()).lives,3);
     assert.equal(await page.evaluate(()=>window.__APP__.profile().totalCoins),bank);
     console.log("Jump, pursuit, results, bank and restart passed");

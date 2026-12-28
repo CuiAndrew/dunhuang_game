@@ -93,7 +93,8 @@
   <section class="modal" id="pauseModal">
     <div class="panel">
 
-      <h2>暂停</h2>
+      <img class="panel-bg" src="./assets/ui/pause_panel.png" alt="">
+      <h2>暂歇片刻</h2>
       <p id="pauseReason">丝路长风仍在等待。</p>
       <div class="settings-row">
         <button class="setting-toggle" id="musicToggle">音乐 ✓</button>
@@ -108,8 +109,14 @@
   <section class="modal" id="resultModal">
     <div class="panel">
 
+      <img class="panel-bg" src="./assets/ui/result_panel.png" alt="">
       <h2 id="resultTitle">本次旅程</h2>
-      <div class="result-stats" id="resultStats"></div>
+      <div class="result-stats" id="resultStats">
+        <div>分数 <b id="resultScore"></b></div>
+        <div>铜钱 <b id="resultCoins"></b></div>
+        <div>距离 <b id="resultDistance"></b></div>
+      </div>
+      <button id="returnButton" aria-label="返回首页"></button>
       <div class="result-best" id="resultBest"></div>
       <button id="restartButton">再次出发</button>
     </div>
