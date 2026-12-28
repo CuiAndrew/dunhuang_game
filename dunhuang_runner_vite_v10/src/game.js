@@ -15,7 +15,7 @@ import { AudioManager } from "./audio.js";
 import { TutorialController } from "./onboarding.js";
 import { GameLifecycle } from "./lifecycle.js";
 import { createBeast, placeGuardian } from "./beast.js";
-import { clearLane, chaseGap, stepSpeed, PauseReasons, frameTiming, crossesPlayer, sameLaneAtContact, canEvade } from "./runtime.js";
+import { ActionBuffer, swipeDirection, ObstacleBag, rowSpacing, clearLane, chaseGap, stepSpeed, PauseReasons, frameTiming, crossesPlayer, sameLaneAtContact, canEvade } from "./runtime.js";
 
 export async function initGame(onProgress=()=>{}) {
   const QUERY = new URLSearchParams(location.search);
@@ -44,11 +44,11 @@ export async function initGame(onProgress=()=>{}) {
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
+    antialias: false,
     alpha: false,
     powerPreference: "high-performance"
   });
-  renderer.setSize(DESIGN.width, DESIGN.height, false);
+  renderer.setSize(SHOT?DESIGN.width:gameEl.clientWidth, SHOT?DESIGN.height:gameEl.clientHeight, false);
   renderer.setPixelRatio(SHOT ? 1 : Math.min(window.devicePixelRatio || 1, quality.pixelRatioCap));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -98,7 +98,7 @@ export async function initGame(onProgress=()=>{}) {
   const loadingManager = new THREE.LoadingManager();
   loadingManager.onError = url => { window.__LOAD_ERROR__ = `资源加载失败：${url}`; };
   const loader = new THREE.TextureLoader(loadingManager);
-  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
+  const maxAnisotropy = Math.min(4,renderer.capabilities.getMaxAnisotropy());
 
   const runUrls = Array.from({ length: 8 }, (_, i) =>
     `./assets/art1/character/run/run_${String(i).padStart(2, "0")}.png`
@@ -135,7 +135,11 @@ export async function initGame(onProgress=()=>{}) {
     }
     return next && {kind:next.userData.kind,lane:next.userData.lane,eta:(PLAYER_Z-next.position.z)/speed};
   }
-  const burstSprites = [];
+  const buffer=new ActionBuffer();
+  const bag=new ObstacleBag();
+  const reducedMotion=window.matchMedia("(prefers-reduced-motion: reduce)");
+  const formatter=new Intl.NumberFormat("en-US");
+  let cameraRoll=0;
   const roadLights = [];
   let dustPoints = null;
   let player = null;
@@ -170,7 +174,7 @@ export async function initGame(onProgress=()=>{}) {
   let shieldActive = false;
   let magnetActive = false;
   let magnetTimer = 0;
-  let spawnTimer = 1.2;
+  let rowRemaining = 0;
   let coinTimer = 0.35;
   let powerTimer = 6.5;
   let touchStart = null;
@@ -342,6 +346,7 @@ export async function initGame(onProgress=()=>{}) {
   const dustTex = dustTexture();
 
   function applyQualityTier(tier, reason="manual") {
+    gameEl.dataset.quality=tier;
     qualityTier = tier;
     quality = qualityFromTier(tier);
     dustActiveCount = quality.dustCount;
@@ -608,12 +613,17 @@ export async function initGame(onProgress=()=>{}) {
   function updateHUD() {
     const danger=SHOT ? null : nextHazard(laneIndex);
     const cue=$("cue");
-    const warn=danger && danger.eta<1.15;
+    const warn=danger && danger.eta<1.05;
+    if(warn){
+      cue.style.left=(50+(laneIndex-1)*24)+"%";
+      cue.style.setProperty("--approach",Math.min(1,danger.eta/1.05).toFixed(2));
+    }
+    gameEl.classList.toggle("boosting",dashCooldown>7 && running && !paused);
     label("cue",warn ? (danger.kind==="gate" ? "↓ 滑铲" : "↑ 跳跃") : "");
-    cue.classList.toggle("urgent",!!warn && danger.eta<.52);
-    label("score",Math.floor(score).toLocaleString("en-US"));
-    label("distance",`${Math.floor(distance).toLocaleString("en-US")} m`);
-    label("coinCount",Math.floor(coins).toLocaleString("en-US"));
+    cue.classList.toggle("urgent",!!warn && danger.eta<.49);
+    label("score",formatter.format(Math.floor(score)));
+    label("distance",`${formatter.format(Math.floor(distance))} m`);
+    label("coinCount",formatter.format(Math.floor(coins)));
     label('comboValue',`连击 ×${combo}`);
     $('actionButton').disabled = !running || paused || tutorial?.active || dashCooldown > 0;
     label('dashLabel',dashCooldown > 0 ? `${Math.ceil(dashCooldown)}s` : '神行');
@@ -632,9 +642,8 @@ export async function initGame(onProgress=()=>{}) {
     if(SHOT)return;
     const el=$("message");
     el.textContent=text;
-    el.classList.remove("show");
-    void el.offsetWidth;
     el.classList.add("show");
+    for(const animation of el.getAnimations()) animation.currentTime=0;
   }
 
   function setPlayerState(next) {
@@ -660,7 +669,11 @@ export async function initGame(onProgress=()=>{}) {
   }
 
   function doAction(next) {
-    if(!running||paused||playerState!=="run")return;
+    if(!running||paused)return;
+    if(playerState!=="run"){
+      if(!tutorial?.active) buffer.put(next,playerStateTimer);
+      return;
+    }
     setPlayerState(next);
     playerStateTimer=next==="jump"?.72:.56;
     if(next==="jump") cameraImpulse.kick(COMPOSITION.camera.jumpKick);
@@ -683,22 +696,13 @@ export async function initGame(onProgress=()=>{}) {
   }
 
   function burst(position,color=0xffd379) {
-    for(let i=0;i<12;i++){
-      const mat=new THREE.SpriteMaterial({
-        map:glowTex,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,opacity:.9,color
-      });
-      const s=new THREE.Sprite(mat);
-      s.scale.set(.27,.27,1);
-      s.position.copy(position);
-      s.userData.life=.55+Math.random()*.18;
-      s.userData.v=new THREE.Vector3((Math.random()-.5)*3.2,.7+Math.random()*2.7,(Math.random()-.5)*2.0);
-      burstSprites.push(s);
-      fxGroup.add(s);
-    }
+    footstepFX.burst(position,color);
   }
 
   function resetGame() {
     tutorial?.hide();
+    buffer.take(); bag.reset(); cameraRoll=0;
+    gameEl.classList.remove("boosting");
     gap=9; stumble=0; beast.visible=false; beast.userData.lane=0;
     gameEl.classList.remove("pursued");
     textures.distant.offset.set(.012,.012);
@@ -716,11 +720,10 @@ export async function initGame(onProgress=()=>{}) {
     }
     bridge?.reset();
     clearEntities();
-    burstSprites.splice(0).forEach(s=>{s.removeFromParent();s.material.dispose();});
     score=0;distance=0;coins=0;combo=0;lives=3;
     laneIndex=1;targetLaneX=0;
     shieldActive=false;magnetActive=false;magnetTimer=0;
-    spawnTimer=1.0;coinTimer=.25;powerTimer=6.5;
+    rowRemaining=0;coinTimer=.25;powerTimer=6.5;
     playerStateTimer=0;setPlayerState("run");
     runSequence?.reset(materials.run);
     player.center.x=runAnchors[0];
@@ -728,6 +731,7 @@ export async function initGame(onProgress=()=>{}) {
     playerGlow.position.x=0;
     playerPresentation?.reset(player);
     $("message").classList.remove("show");
+    $("feedback").getAnimations().forEach(a=>a.cancel());
     speed=15.7;
     running=false;paused=pauseReasons.paused;gameOver=false;
     renderDirty=true;
@@ -744,9 +748,10 @@ export async function initGame(onProgress=()=>{}) {
     if(lane!==null) for(let i=0;i<count;i++)makeEntity("coin",lane,-61-i*5);
   }
   function spawnObstacle() {
-    const kinds=[...hazards];
     const lane=clearLane(Math.floor(Math.random()*3),-72,-72,entities);
-    if(lane!==null) makeEntity(kinds[Math.floor(Math.random()*kinds.length)],lane,-72);
+    if(lane===null) return false;
+    makeEntity(bag.draw(),lane,-72);
+    return true;
   }
   function spawnPowerup() {
     const kinds=["lotus","magnet","shield"];
@@ -780,7 +785,7 @@ export async function initGame(onProgress=()=>{}) {
     [-9,-14,-19,-24].forEach(z=>makeEntity("coin",1,z));
     makeEntity("crate",1,-36);
     makeEntity("shield",2,-48);
-    spawnTimer=0.35; coinTimer=.8;
+    rowRemaining=6; coinTimer=.8;
   }
 
   function endGame() {
@@ -821,15 +826,29 @@ export async function initGame(onProgress=()=>{}) {
     $("resultModal").classList.add("show");
   }
 
+  function flash(kind) {
+    if (reducedMotion.matches) return;
+    const node=kind==="coin"?$("coinCount"):$("feedback");
+    node.getAnimations().forEach(a=>a.cancel());
+    if(kind==="coin"){
+      node.animate([{scale:1,color:"#fff"},{scale:1.24,color:"#ffc458"},{scale:1}],{duration:210});
+    } else {
+      const tint=kind==="hit"?"#ee422d99":"#56ffe18a";
+      node.animate([{boxShadow:"inset 0 0 65px "+tint},{boxShadow:"inset 0 0 0 transparent"}],{duration:430});
+    }
+  }
+
   function takeHit() {
     if (shieldActive) {
       shieldActive = false;
+      flash('guard');
       audio.sfx('shield');
       vibrate(24);
       showMessage('飞天护佑抵挡一次碰撞');
       updateHUD();
       return;
     }
+    flash("hit");
     lives = Math.max(0, lives - 1);
     gap=Math.max(0,lives*3-1.4);
     stumble=1;
@@ -856,7 +875,7 @@ export async function initGame(onProgress=()=>{}) {
     const reasonLabel = $('pauseReason');
     if (reasonLabel) reasonLabel.textContent = environmental.length
       ? '等待窗口恢复前台或设备转回竖屏。' : '丝路长风仍在等待。';
-    if (paused) touchStart=null;
+    if (paused) { touchStart=null; buffer.take(); }
     if (paused && !wasPaused) void audio.pauseAll();
     else if (!paused && wasPaused && running) void audio.resumeAll();
     lastTime = performance.now();
@@ -894,8 +913,8 @@ export async function initGame(onProgress=()=>{}) {
   }
 
   function updatePlayer(dt) {
-    player.position.x=THREE.MathUtils.damp(player.position.x,targetLaneX,13,dt);
-    playerGlow.position.x=THREE.MathUtils.damp(playerGlow.position.x,targetLaneX,13,dt);
+    player.position.x=THREE.MathUtils.damp(player.position.x,targetLaneX,17,dt);
+    playerGlow.position.x=THREE.MathUtils.damp(playerGlow.position.x,targetLaneX,17,dt);
 
     if(playerState!=="run"){
       const previousState=playerState;
@@ -907,6 +926,8 @@ export async function initGame(onProgress=()=>{}) {
           footstepFX?.land(player.position);
           cameraImpulse.kick(-.075);
         }
+        const queued=buffer.take();
+        if(queued) doAction(queued);
       }
     }
 
@@ -992,7 +1013,7 @@ export async function initGame(onProgress=()=>{}) {
       if(nearPlayer&&sameLane&&!d.checked){
         d.checked=true;
         if(d.kind==="coin"){
-          coins++;combo++;score+=120;burst(e.position,0xffcf66);audio.sfx("coin");destroyEntity(e);continue
+          coins++;combo++;score+=120;flash("coin");burst(e.position,0xffcf66);audio.sfx("coin");destroyEntity(e);continue
         }
         if(["lotus","magnet","shield"].includes(d.kind)){
           if(d.kind==="lotus"){score+=1600;combo+=3;audio.sfx("power");showMessage("莲华神行 +1600")}
@@ -1000,7 +1021,7 @@ export async function initGame(onProgress=()=>{}) {
           if(d.kind==="shield"){shieldActive=true;audio.sfx("shield");showMessage("飞天护佑")}
           burst(e.position,0x76eadc);destroyEntity(e);continue
         }
-        if(hitSafe(d.kind)){combo+=2;score+=260;audio.sfx("perfect");showMessage("完美闪避")}
+        if(hitSafe(d.kind)){flash("guard");combo+=2;score+=260;audio.sfx("perfect");showMessage("完美闪避")}
         else { takeHit(); if (!running) return; }
       }
 
@@ -1008,29 +1029,19 @@ export async function initGame(onProgress=()=>{}) {
     }
   }
 
-  function updateBurst(dt) {
-    for(let i=burstSprites.length-1;i>=0;i--){
-      const p=burstSprites[i];
-      p.userData.life-=dt;
-      p.position.addScaledVector(p.userData.v,dt);
-      p.userData.v.y-=3.6*dt;
-      p.material.opacity=Math.max(0,p.userData.life/.7);
-      if(p.userData.life<=0){p.removeFromParent();p.material.dispose();burstSprites.splice(i,1)}
-    }
-  }
-
   function updateCamera(dt) {
     const laneInfluence=(targetLaneX/2.65)*COMPOSITION.camera.laneFollow;
+    const motion=reducedMotion.matches?0:1;
     const impulse=cameraImpulse.update(dt);
     camera.position.x=THREE.MathUtils.damp(camera.position.x,laneInfluence,4.7,dt);
     camera.position.y=THREE.MathUtils.damp(
       camera.position.y,
-      COMPOSITION.camera.position[1]+Math.sin(time*8)*COMPOSITION.camera.runBob+impulse,
+      COMPOSITION.camera.position[1]+motion*(Math.sin(time*8)*COMPOSITION.camera.runBob+impulse),
       7,dt
     );
     textures.distant.offset.x=.012+camera.position.x*.008;
-    const targetRoll=-laneInfluence*COMPOSITION.camera.laneRoll;
-    const targetFov=COMPOSITION.camera.fov+Math.min(2.8,(speed-15.7)*.5);
+    const targetRoll=-motion*(targetLaneX-player.position.x)*COMPOSITION.camera.laneRoll;
+    const targetFov=COMPOSITION.camera.fov+motion*Math.max(0,Math.min(3.6,(speed-15.7)*.42));
     camera.fov=THREE.MathUtils.damp(camera.fov,targetFov,4,dt);
     camera.updateProjectionMatrix();
     camera.lookAt(
@@ -1038,7 +1049,8 @@ export async function initGame(onProgress=()=>{}) {
       COMPOSITION.camera.lookAt[1],
       COMPOSITION.camera.lookAt[2]
     );
-    camera.rotation.z=THREE.MathUtils.damp(camera.rotation.z,targetRoll,6,dt);
+    cameraRoll=THREE.MathUtils.damp(cameraRoll,targetRoll,9,dt);
+    camera.rotation.z=cameraRoll;
   }
 
   function update(dt) {
@@ -1051,16 +1063,15 @@ export async function initGame(onProgress=()=>{}) {
         dashCooldown = Math.max(0, dashCooldown - dt);
         distance+=speed*dt*.93;
         score+=dt*(96+combo*2.1);
-        coinTimer-=dt;spawnTimer-=dt;powerTimer-=dt;
+        coinTimer-=dt;rowRemaining-=speed*dt;powerTimer-=dt;
         if(magnetActive&&(magnetTimer-=dt)<=0)magnetActive=false;
 
         if(coinTimer<=0){
           spawnCoinLine(Math.floor(Math.random()*3),4+Math.floor(Math.random()*3));
           coinTimer=1.82
         }
-        if(spawnTimer<=0){
-          spawnObstacle();
-          spawnTimer=Math.max(1.25,2.15-distance/1400)+Math.random()*.42
+        if(rowRemaining<=0){
+          rowRemaining+=spawnObstacle() ? rowSpacing(distance,Math.random()) : 4;
         }
         if(powerTimer<=0){
           spawnPowerup();
@@ -1074,7 +1085,6 @@ export async function initGame(onProgress=()=>{}) {
       updatePlayer(dt);
       if(!tutorialMode) updateEntities(dt);
       if (!running) { updateHUD(); return; }
-      updateBurst(dt);
       footstepFX?.update(dt);
       updateRoad(dt);
       updateDust(dt);
@@ -1087,7 +1097,8 @@ export async function initGame(onProgress=()=>{}) {
   }
 
   function render() {
-    composer.render();
+    if(quality.bloom) composer.render();
+    else renderer.render(scene,camera);
     if (shaderFailure) throw shaderFailure;
   }
 
@@ -1097,6 +1108,13 @@ export async function initGame(onProgress=()=>{}) {
     if (!SHOT && running && !paused) {
       update(simulation);
       const perf = governor.update(wall);
+      // Only reduce WebGL resolution after auto-low has proved insufficient.
+      // DOM artwork, typography, manual presets and captures stay at native size.
+      if(perf && !perf.changed && !governor.forced && qualityTier==="low"
+          && perf.fps<30 && renderer.getPixelRatio()>.8){
+        renderer.setPixelRatio(.8);
+        composer.setPixelRatio(.8);
+      }
       if (perf) updatePerfHUD({ fps: perf.fps, frameMs: 1000 / Math.max(1, perf.fps),
         tier: governor.tier, note: governor.forced ? 'locked' : 'auto' });
     }
@@ -1246,16 +1264,23 @@ export async function initGame(onProgress=()=>{}) {
   gameEl.addEventListener('pointerdown', event => {
     if (!running || paused || event.isPrimary === false || event.target.closest('button,input,select,a,.compare-controls,.quality-panel')) return;
     touchStart={x:event.clientX,y:event.clientY,id:event.pointerId};
-    gameEl.setPointerCapture?.(event.pointerId);
+    if(event.isTrusted) gameEl.setPointerCapture?.(event.pointerId);
   });
-  gameEl.addEventListener('pointercancel', () => { touchStart=null; });
-  gameEl.addEventListener('pointerup', event => {
-    if (!touchStart || event.pointerId !== touchStart.id) return;
-    const dx=event.clientX-touchStart.x, dy=event.clientY-touchStart.y;
+  function resolveSwipe(event) {
+    if(!touchStart || touchStart.id!==event.pointerId)return;
+    const action=swipeDirection(event.clientX-touchStart.x,event.clientY-touchStart.y,gameEl.clientWidth);
+    if(!action)return;
     touchStart=null;
-    if(Math.abs(dx)>Math.abs(dy) && Math.abs(dx)>26) moveLane(dx>0?1:-1);
-    else if(Math.abs(dy)>30) doAction(dy<0?'jump':'slide');
-  });
+    if(action==="left" || action==="right") moveLane(action==="left"?-1:1);
+    else doAction(action);
+  }
+  function endSwipe(event) {
+    if(touchStart?.id===event.pointerId) touchStart=null;
+  }
+  gameEl.addEventListener('pointermove',resolveSwipe);
+  gameEl.addEventListener('pointerup',event=>{resolveSwipe(event);endSwipe(event);});
+  gameEl.addEventListener('pointercancel',endSwipe);
+  gameEl.addEventListener('lostpointercapture',endSwipe);
 
   tutorial = new TutorialController({root:gameEl,onDone:()=>{
     profile.tutorialSeen = true;
@@ -1318,7 +1343,8 @@ export async function initGame(onProgress=()=>{}) {
       if (tier === 'auto') { governor.forced=false; governor.lowWindows=0; return; }
       if (!['high','medium','low'].includes(tier)) return;
       governor.forced=true;
-      governor.setTier(tier,'manual');
+      if(tier===qualityTier) applyQualityTier(tier);
+      else governor.setTier(tier,'manual');
     }
   };
 }

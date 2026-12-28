@@ -21,7 +21,6 @@ export class SpriteSequence {
     if (next !== this.frame || material.map !== this.textures[next]) {
       this.frame = next;
       material.map = this.textures[next];
-      material.needsUpdate = true;
     }
     return this.frame;
   }

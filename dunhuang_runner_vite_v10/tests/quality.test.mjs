@@ -8,3 +8,10 @@ test('cooldown prevents rapid second downgrade',()=>{const g=new PerformanceGove
 test('quality never auto-upgrades mid-run',()=>{const g=new PerformanceGovernor({initialTier:'low'});windows(g,10,60);assert.equal(g.tier,'low')});
 test('fallback quality exists',()=>{assert.equal(qualityFromTier('bad').label,'Medium')});
 test('missing memory API does not classify capable desktop as weak',()=>{Object.defineProperties(globalThis,{navigator:{configurable:true,value:{hardwareConcurrency:8}},screen:{configurable:true,value:{width:1440,height:900}},location:{configurable:true,value:{search:''}},matchMedia:{configurable:true,value:()=>({matches:false})}});assert.notEqual(resolveInitialQuality().tier,'low')});
+test('severe sustained frame drops bypass medium bloom, forced quality is preserved',()=>{
+ const auto=new PerformanceGovernor({initialTier:'high'});
+ const locked=new PerformanceGovernor({initialTier:'high',forced:true});
+ windows(auto,2,15);windows(locked,2,15);
+ assert.equal(auto.tier,'low');
+ assert.equal(locked.tier,'high');
+});

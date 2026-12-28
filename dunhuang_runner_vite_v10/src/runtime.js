@@ -44,3 +44,43 @@ export function stepSpeed(distance, dashCooldown, stumble) {
   const pace=Math.min(21,15.7+distance*.004);
   return (pace+(dashCooldown>7 ? 3.6 : 0)) * (1-.32*Math.min(1,stumble));
 }
+
+// A swipe commits once, as soon as its primary axis is clear.
+export function swipeDirection(dx,dy,width) {
+  const threshold=Math.max(18,Math.min(28,width*.058));
+  const x=Math.abs(dx), y=Math.abs(dy);
+  if(x>=threshold && x>y*1.12) return dx>0?'right':'left';
+  if(y>=threshold && y>x*1.12) return dy>0?'slide':'jump';
+  return null;
+}
+
+// A single input slot prevents both lost landing inputs and chained auto-jumps.
+export class ActionBuffer {
+  pending=null;
+  put(next,remaining) {
+    if (remaining>0 && remaining<=.18) this.pending=next;
+  }
+  take() {
+    const next=this.pending;
+    this.pending=null;
+    return next;
+  }
+}
+
+// Pace is measured along the bridge, so a stumble cannot compress the next
+// two hazards into one action. Max speed (including dash) is 24.6 units/s.
+export function rowSpacing(distance,random) {
+  return Math.max(31,42-distance*.012)+random*5;
+}
+
+export class ObstacleBag {
+  constructor(){this.reset();}
+  reset(){this.left=[];this.last='crate';}
+  draw(random=Math.random) {
+    if (!this.left.length) this.left=['crate','gate','rubble','brazier'];
+    const index=Math.floor(random()*this.left.length);
+    const pick=this.left[index]===this.last ? (index+1)%this.left.length : index;
+    this.last=this.left.splice(pick,1)[0];
+    return this.last;
+  }
+}

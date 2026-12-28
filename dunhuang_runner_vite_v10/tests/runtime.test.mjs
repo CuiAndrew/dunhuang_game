@@ -40,3 +40,47 @@ test('jump clears ground hazards, slide clears only gates',()=>{
  assert.ok(r.canEvade('gate','slide'));
  assert.ok(!r.canEvade('gate','jump',3));
 });
+
+test('diagonal jitter and taps cannot change lanes, deliberate swipes can',()=>{
+  for(const width of [320,390,450,900]){
+    assert.equal(r.swipeDirection(10,3,width),null);
+    assert.equal(r.swipeDirection(35,34,width),null);
+    assert.equal(r.swipeDirection(-35,4,width),'left');
+    assert.equal(r.swipeDirection(38,5,width),'right');
+    assert.equal(r.swipeDirection(4,-52,width),'jump');
+    assert.equal(r.swipeDirection(4,52,width),'slide');
+  }
+});
+
+test('only the last input in the landing window survives, and only once',()=>{
+  const b=new r.ActionBuffer();
+  b.put('jump',.25);
+  assert.equal(b.take(),null);
+  b.put('jump',.18);
+  b.put('slide',.1);
+  assert.equal(b.take(),'slide');
+  assert.equal(b.take(),null);
+});
+
+test('every four consecutive draws from a fresh bag include each hazard once',()=>{
+  const bag=new r.ObstacleBag();
+  let previous='crate';
+  for(let round=0;round<500;round++){
+    const seen=new Set();
+    for(let i=0;i<4;i++){
+      const kind=bag.draw(()=>((round*31+i*137)%997)/997);
+      assert.notEqual(kind,previous);
+      seen.add(kind);
+      previous=kind;
+    }
+    assert.equal(seen.size,4);
+  }
+});
+
+test('even at dash speed, hazards are at least 1.2s apart',()=>{
+  const maximum=r.stepSpeed(9999,8,0);
+  for(const meters of [0,300,500,1000,9000]){
+    assert.ok(r.rowSpacing(meters,0)/maximum>1.2);
+    assert.ok(r.rowSpacing(meters,1)<=47);
+  }
+});

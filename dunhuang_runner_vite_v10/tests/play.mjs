@@ -38,6 +38,10 @@ try {
   await press('.tutorial-card button');
   await page.waitForFunction(()=>window.__APP__.status().coins>=1);
   await shot('run');
+  // Capture warnings on the deliberate-hit pass. Screenshot time must not
+  // consume the reaction window during the separate jump check.
+  await page.waitForFunction(()=>document.querySelector('#cue').textContent.includes('跳跃') || window.__APP__.status().lives<3);
+  await shot('warning');
   console.log(size,await state());
   await press('#pauseButton');
   const paused=await state();assert.ok(paused.paused);
@@ -67,7 +71,7 @@ try {
   assert.equal(fresh.dashCooldown,0);
   {
     // Stay on course for the first jump, then deliberately run into three hazards.
-    await page.waitForFunction(()=>window.__APP__.status().nextHazard?.eta<.43);
+    await page.waitForFunction(()=>window.__APP__.status().nextHazard?.eta<.54);
     await gesture('Space',0,-90);
     await page.waitForFunction(()=>window.__APP__.status().distance>39);
     assert.equal((await state()).lives,3);

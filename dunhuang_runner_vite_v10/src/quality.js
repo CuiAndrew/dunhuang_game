@@ -122,6 +122,11 @@ export class PerformanceGovernor {
       if (sample < 46) this.lowWindows += 1;
       else this.lowWindows = 0;
 
+      // Avoid running a costly bloom pass for eleven seconds on very slow GPUs.
+      if (sample<24 && this.lowWindows>=2 && this.tier!=="low"){
+        this.setTier("low","sustained-low-fps");
+        return {fps:this.fps,changed:true,tier:this.tier};
+      }
       if (this.lowWindows >= 3 && this.tier !== "low") {
         this.setTier(this.lowerTier(), "sustained-low-fps");
         return { fps: this.fps, changed: true, tier: this.tier };

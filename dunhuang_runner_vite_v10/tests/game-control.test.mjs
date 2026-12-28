@@ -10,7 +10,7 @@ function context(names,extra={}){
  gap:9,stumble:0,pauseReasons:new PauseReasons(),time:4,renderDirty:false,lastTime:1000,speed:16,score:0,combo:0,distance:0,coins:0,dashCooldown:0,
  profile:{runs:0,tutorialSeen:true},gameEl:$('game'),tutorial:{active:false,hide(){},setSuspended(){}},
  audio:{unlock:async()=>true,pauseMusic(){},resumeMusic(){},pauseAll:async()=>{},resumeAll:async()=>true,startMusic(){},sfx(){}},
- showMessage(){},vibrate(){},cameraImpulse:{kick(){}},saveProfile(){},updateHUD(){},syncSettingButtons(){},
+ flash(){},buffer:{take(){}},showMessage(){},vibrate(){},cameraImpulse:{kick(){}},saveProfile(){},updateHUD(){},syncSettingButtons(){},
  updatePerfHUD(){},qualityChoice:{forced:false},governor:{tier:'high',update(){return null}},
  requestAnimationFrame(){},render(){},update(){},...extra};
  let declarations='';
@@ -73,4 +73,24 @@ test('shield blocks once, then a low gate requires a slide',()=>{
  assert.equal(c.lives,2);
  c.playerState='slide';c.spawn('gate');c.updateEntities(.05);
  assert.equal(c.lives,2);assert.equal(c.score,260);
+});
+
+test('pause drops pending jumps and half-complete swipes',()=>{
+ let count=0;
+ const c=context(['syncPause','togglePause'],{touchStart:{id:1},buffer:{take(){count++}}});
+ c.togglePause(true);
+ assert.equal(c.touchStart,null);
+ assert.equal(count,1);
+});
+
+test('auto-low scales WebGL only when still slow and never overrides manual mode',()=>{
+ for(const [forced,fps,expected] of [[false,23,.8],[true,15,1],[false,44,1]]){
+   let ratio=1,composerRatio=1;
+   const c=context(['frame'],{qualityTier:'low',governor:{tier:'low',forced,update:()=>({fps,changed:false})},
+     renderer:{getPixelRatio:()=>ratio,setPixelRatio:x=>ratio=x},composer:{setPixelRatio:x=>composerRatio=x}
+   });
+   c.frame(1050);
+   assert.equal(ratio,expected);
+   assert.equal(composerRatio,expected);
+ }
 });

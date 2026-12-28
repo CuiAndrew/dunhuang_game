@@ -79,9 +79,24 @@ export function disposeBrazierFlames(owner) {
 
 export class FootstepFX {
   constructor(group) {
-    this.group=group;
-    this.items=[];
-    this.texture=this.makeTexture();
+    this.capacity=96;
+    this.live=0;
+    this.particles=Array.from({length:this.capacity},()=>({
+      position:new THREE.Vector3(), velocity:new THREE.Vector3(), color:new THREE.Color()
+    }));
+    const geometry=new THREE.BufferGeometry();
+    for(const key of ['position','color']){
+      const attr=new THREE.BufferAttribute(new Float32Array(this.capacity*3),3);
+      geometry.setAttribute(key,attr.setUsage(THREE.DynamicDrawUsage));
+    }
+    geometry.setDrawRange(0,0);
+    this.points=new THREE.Points(geometry,new THREE.PointsMaterial({
+      map:this.makeTexture(),size:.58,vertexColors:true,transparent:true,
+      blending:THREE.AdditiveBlending,depthWrite:false
+    }));
+    this.points.frustumCulled=false;
+    this.points.renderOrder=18;
+    group.add(this.points);
   }
 
   makeTexture() {
@@ -99,33 +114,25 @@ export class FootstepFX {
     return tex;
   }
 
-  emit(position,{count=5,size=.36,color=0xffcb75,vertical=.45}={}) {
-    for(let i=0;i<count;i++){
-      const mat=new THREE.SpriteMaterial({
-        map:this.texture,
-        transparent:true,
-        depthWrite:false,
-        blending:THREE.AdditiveBlending,
-        color,
-        opacity:.68
-      });
-      const s=new THREE.Sprite(mat);
-      const scale=size*(.72+Math.random()*.55);
-      s.scale.set(scale,scale,1);
-      s.position.copy(position);
-      s.position.x+=(Math.random()-.5)*.55;
-      s.position.y=.05+Math.random()*.12;
-      s.position.z+=(Math.random()-.5)*.35;
-      s.userData.life=.34+Math.random()*.20;
-      s.userData.maxLife=s.userData.life;
-      s.userData.v=new THREE.Vector3(
-        (Math.random()-.5)*.9,
-        vertical+Math.random()*.55,
-        .55+Math.random()*1.15
-      );
-      this.items.push(s);
-      this.group.add(s);
+  // Pickup and footfall particles share one draw call and a bounded pool.
+  emit(position,{count=5,size=.36,color=0xffcb75,vertical=.45,pickup=false}={}) {
+    for(let i=0;i<count && this.live<this.capacity;i++){
+      const p=this.particles[this.live++];
+      p.position.copy(position);
+      if(!pickup){
+        p.position.x+=(Math.random()-.5)*.55;
+        p.position.y=-.41+Math.random()*.12;
+      }
+      p.velocity.set((Math.random()-.5)*(pickup?4:.9),
+        vertical+Math.random()*(pickup?2.7:.55),
+        pickup?(Math.random()-.5)*2:.55+Math.random()*1.15);
+      p.life=p.duration=(pickup?.55:.34)+Math.random()*.18;
+      p.color.setHex(color).multiplyScalar(size*1.8);
     }
+  }
+
+  burst(position,color) {
+    this.emit(position,{count:12,size:.49,color,vertical:.7,pickup:true});
   }
 
   land(position) {
@@ -133,24 +140,29 @@ export class FootstepFX {
   }
 
   update(dt) {
-    for(let i=this.items.length-1;i>=0;i--){
-      const s=this.items[i];
-      s.userData.life-=dt;
-      s.position.addScaledVector(s.userData.v,dt);
-      s.userData.v.y-=1.5*dt;
-      const t=Math.max(0,s.userData.life/s.userData.maxLife);
-      s.material.opacity=.66*t;
-      s.scale.multiplyScalar(1+dt*1.8);
-      if(s.userData.life<=0){
-        s.removeFromParent();
-        s.material.dispose();
-        this.items.splice(i,1);
+    if(!this.live)return;
+    const g=this.points.geometry;
+    for(let i=0;i<this.live;){
+      const p=this.particles[i];
+      p.life-=dt;
+      if(p.life<=0){
+        this.particles[i]=this.particles[--this.live];
+        this.particles[this.live]=p;
+        continue;
       }
+      p.position.addScaledVector(p.velocity,dt);
+      p.velocity.y-=3.6*dt;
+      const alpha=p.life/p.duration;
+      g.attributes.position.setXYZ(i,p.position.x,p.position.y,p.position.z);
+      g.attributes.color.setXYZ(i,p.color.r*alpha,p.color.g*alpha,p.color.b*alpha);
+      i++;
     }
+    g.attributes.position.needsUpdate=g.attributes.color.needsUpdate=true;
+    g.setDrawRange(0,this.live);
   }
 
   clear() {
-    for(const s of this.items) { s.removeFromParent(); s.material.dispose(); }
-    this.items.length=0;
+    this.live=0;
+    this.points.geometry.setDrawRange(0,0);
   }
 }

@@ -126,10 +126,10 @@ export class PlayerPresentationFX {
 
     const tex=player.material.map;
     if (this.rimTeal.material.map !== tex) {
+      const first=!this.rimTeal.material.map;
       this.rimTeal.material.map=tex;
       this.rimGold.material.map=tex;
-      this.rimTeal.material.needsUpdate=true;
-      this.rimGold.material.needsUpdate=true;
+      if(first){this.rimTeal.material.needsUpdate=true;this.rimGold.material.needsUpdate=true;}
     }
 
     this.rimTeal.center.copy(player.center);
